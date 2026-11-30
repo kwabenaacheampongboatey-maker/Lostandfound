@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YAB - Lost & Found - No Telegram</title>
+<style>
+body{margin:0;font-family:system-ui;background:#111;color:#fff}
+header{background:#000;padding:18px;border-bottom:1px solid #333}
+.logo{font-weight:800;font-size:22px}.logo span{color:#FFD400}
+nav{display:flex;gap:8px;padding:12px;overflow:auto}
+nav button{border:0;padding:10px 16px;border-radius:999px;background:#222;color:#fff;font-weight:700;white-space:nowrap;cursor:pointer}
+nav button.active{background:#FFD400;color:#111}
+.wrap{max-width:920px;margin:0 auto;padding:12px 12px 40px}
+.card{background:#1a1a1a;border:1px solid #333;border-radius:16px;padding:18px;margin-bottom:12px}
+label{font-weight:700;font-size:13px;display:block;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid #444;border-radius:10px;font-size:15px;background:#222;color:#fff}
+textarea{min-height:60px}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;font-weight:800;background:#FFD400;color:#111;margin-top:12px;cursor:pointer}
+.btn.dark{background:#333;color:#fff}.btn.ghost{background:#333;color:#fff}.btn.green{background:#16a34a;color:#fff}.btn.blue{background:#2563eb;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row .btn{flex:1;min-width:130px}
+.item{border:1.5px solid #444;border-radius:14px;padding:14px;margin-bottom:10px;background:#1a1a1a}
+.code{background:#000;color:#FFD400;padding:10px;border-radius:10px;text-align:center;font-family:monospace;word-break:break-all;border:1px solid #333}
+.hidden{display:none}
+.qrbox{text-align:center;border:1.5px dashed #FFD400;border-radius:12px;padding:14px;margin-top:12px;background:#2a2300;display:none}
+.qrbox img{width:220px;height:220px;background:#fff;padding:8px;border-radius:8px}
+.contactBox{background:#0f2a1a;border:1px solid #2f7a4a;border-radius:16px;padding:16px;margin-top:12px}
+.contactBox.trusted{background:#0f1e3a;border-color:#3a6fd8}
+.contactBox b{font-size:18px}
+.contactBox .sub{color:#aaa;font-size:14px;margin:2px 0 10px}
+.contactBox .line{font-size:17px;line-height:1.6}
+.contactBox .btn{margin-top:10px;padding:14px;font-size:16px}
+.small{font-size:13px;color:#aaa}
+a{color:#FFD400}
+</style>
+</head>
+<body>
+<header><div class="logo">YAB <span>LOST & FOUND</span></div><div>Direct Version - No Telegram Needed - Call / SMS / Email</div></header>
+<nav>
+<button class="active" data-tab="home">Home</button>
+<button data-tab="lost">Report Lost</button>
+<button data-tab="found">Report Found</button>
+<button data-tab="search">Search / Claim</button>
+<button data-tab="my">My Items</button>
+</nav>
+<div class="wrap">
+<section id="tab-home">
+<div class="card"><h1>Lost something?<br>Find it in minutes.</h1><p>No Telegram needed. Report it, get YAB tag + QR + Claim Code. Finder scans and can Call, SMS or Email you - or your trusted person if your phone is lost too.</p><p><b id="statTotal">0</b> items - <b id="statClaimed">0</b> claimed</p><div class="row"><button class="btn" onclick="go('lost')">Report Lost</button><button class="btn dark" onclick="go('found')">I Found Something</button></div></div>
+<div class="card"><h2>How YAB works</h2><p>1. Issue - You report item, get YAB-XXX + Claim Code + QR<br>2. Stick - Print QR, stick on laptop, bottle, phone, belt<br>3. Scan - Finder scans, sees Call / SMS / Email buttons<br>4. Claim - Owner uses Claim Code to prove it's theirs<br>5. Contact - Finder Calls / SMS / Emails you or your trusted person, meet and collect</p></div>
+<div class="card" id="foundBanner" style="display:none"><h2>You scanned a YAB tag!</h2><div id="foundDetail"></div></div>
+<div class="card"><h2>Latest items</h2><div id="homeList"></div></div>
+</section>
+
+<section id="tab-lost" class="hidden"><div class="card"><h2>Report Lost Item</h2>
+<label>Item name *</label><input id="lostName" placeholder="e.g. iPhone XR, 【entity-Samsung¦canonical_name=Samsung】 A42">
+<label>Category</label><select id="lostCat"><option>Phone</option><option>Laptop / Bag</option><option>Bottle</option><option>Wallet</option><option>Keys</option><option>Other</option></select>
+<label>Where lost?</label><input id="lostWhere" placeholder="e.g. Science Lecture Hall">
+<label>Your Full Name *</label><input id="lostOwner" value="Kobby" placeholder="e.g. Kobby">
+<label>Your Phone Number *</label><input id="lostPhone" value="0554399150" placeholder="0554399150" type="tel">
+<label>Your Email</label><input id="lostEmail" value="kwabenaacheampongboatey@gmail.com" placeholder="you@gmail.com" type="email">
+<label>Trusted Person Name</label><input id="lostTrustName" value="Ama" placeholder="e.g. Ama">
+<label>Relationship</label><input id="lostTrustRel" value="Sister" placeholder="e.g. Mum, Sister, Roommate">
+<label>Trusted Person Phone</label><input id="lostTrustPhone" value="0559589956" type="tel">
+<label>Trusted Person Email</label><input id="lostTrustEmail" value="priscilla@gmail.com" type="email">
+<label>Description</label><textarea id="lostDesc"></textarea>
+<button class="btn" onclick="createItem('Lost')">Create YAB Tag + QR</button><div id="lostResult"></div>
+<p class="small">Tip: For 2nd owner, change the fields above to AJ / 0593355731 / aj@email.com / Attah Alex / 0542919930 / attahalex@gmail.com before you create.</p>
+</div></section>
+
+<section id="tab-found" class="hidden"><div class="card"><h2>Report Found Item</h2>
+<label>Item name *</label><input id="foundName">
+<label>Category</label><select id="foundCat"><option>Phone</option><option>Laptop / Bag</option><option>Bottle</option><option>Wallet</option><option>Keys</option><option>Other</option></select>
+<label>Where found?</label><input id="foundWhere">
+<label>Your Full Name</label><input id="foundOwner" value="Kobby">
+<label>Your Phone</label><input id="foundPhone" value="0554399150" type="tel">
+<label>Your Email</label><input id="foundEmail" value="kwabenaacheampongboatey@gmail.com" type="email">
+<label>Trusted Person Name</label><input id="foundTrustName" value="Ama">
+<label>Relationship</label><input id="foundTrustRel" value="Sister">
+<label>Trusted Person Phone</label><input id="foundTrustPhone" value="0559589956" type="tel">
+<label>Trusted Person Email</label><input id="foundTrustEmail" value="priscilla@gmail.com" type="email">
+<label>Description</label><textarea id="foundDesc"></textarea>
+<button class="btn dark" onclick="createItem('Found')">Post Found Item</button><div id="foundResult"></div></div></section>
+
+<section id="tab-search" class="hidden">
+<div class="card"><h2>Search</h2><input id="searchInput" placeholder="Search iPhone, YAB-001, Kobby, AJ..." oninput="render()"><label>Filter</label><select id="filterStatus" onchange="render()"><option value="All">All</option><option value="Lost">Lost</option><option value="Found">Found</option><option value="Claimed">Claimed</option></select></div>
+<div class="card"><h2>Claim with Code</h2><label>YAB ID</label><input id="claimId" placeholder="YAB-001"><label>Claim Code</label><input id="claimCode" placeholder="Paste Claim Code"><button class="btn" onclick="claimItem()">Claim Now</button><div id="claimResult"></div></div>
+<div class="card"><h2>Results</h2><div id="list"></div></div></section>
+
+<section id="tab-my" class="hidden"><div class="card"><h2>My Items</h2><div id="myList"></div><button class="btn ghost" onclick="localStorage.clear();location.reload()">Clear my local items</button></div></section>
+</div>
+<script>
+let items=JSON.parse(localStorage.getItem('yab_direct_items')||'[]');
+let mine=JSON.parse(localStorage.getItem('yab_direct_mine')||'[]');
+if(items.length===0){
+items=[
+{id:'YAB-001',name:"Kobby's Laptop Bag",cat:'Laptop / Bag',type:'Lost',where:'UCC',owner:'Kobby',phone:'0554399150',email:'kwabenaacheampongboatey@gmail.com',trustName:'Ama',trustRel:'Sister',trustPhone:'0559589956',trustEmail:'priscilla@gmail.com',desc:'Black bag',code:'KOBBY001',status:'Lost',date:'Today'},
+{id:'YAB-002',name:"AJ's iPhone",cat:'Phone',type:'Lost',where:'UCC',owner:'AJ',phone:'0593355731',email:'aj@email.com',trustName:'Attah Alex',trustRel:'Trusted Person',trustPhone:'0542919930',trustEmail:'attahalex@gmail.com',desc:'iPhone',code:'AJ0002',status:'Lost',date:'Today'}
+];save();}
+function save(){localStorage.setItem('yab_direct_items',JSON.stringify(items));localStorage.setItem('yab_direct_mine',JSON.stringify(mine));}
+function genCode(){return Array.from({length:16},function(){return '0123456789ABCDEF'[Math.floor(Math.random()*16)]}).join('');}
+function nextId(){let n=1;items.forEach(function(i){let m=parseInt(i.id.replace('YAB-',''));if(m>=n)n=m+1;});return 'YAB-'+String(n).padStart(3,'0');}
+function go(t){document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('active',b.dataset.tab===t)});document.querySelectorAll('section').forEach(function(s){s.classList.add('hidden')});document.getElementById('tab-'+t).classList.remove('hidden');window.scrollTo({top:0});}
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){go(b.dataset.tab)}});
+function qrImg(text){return 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=4&data='+encodeURIComponent(text);}
+function cleanPhone(p){return (p||'').replace(/[^+0-9]/g,'');}
+function vcard(name,phone,email){let v="BEGIN:VCARD\nVERSION:3.0\nFN:"+name+"\nTEL;TYPE=CELL:"+phone+"\nEMAIL:"+email+"\nEND:VCARD";let blob=new Blob([v],{type:'text/vcard'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name.replace(/\s/g,'_')+'.vcf';a.click();}
+function getLink(it){return location.origin+location.pathname+'?item='+it.id;}
+function contactHTML(it){
+let owner='<div class="contactBox"><b>Owner: '+(it.owner||'')+'</b><div class="sub">Owner contact</div><div class="line">📞 '+(it.phone||'')+'<br>✉️ '+(it.email||'')+'</div><button class="btn green" onclick="window.location.href=\'tel:'+cleanPhone(it.phone)+'\'">📞 Call</button><button class="btn blue" onclick="window.location.href=\'sms:'+cleanPhone(it.phone)+'\'">💬 SMS</button><button class="btn dark" onclick="window.location.href=\'mailto:'+it.email+'?subject=YAB%20Found%20'+it.id+'\'">✉️ Email</button><button class="btn dark" onclick="vcard(\''+(it.owner||'Contact').replace(/\'/g,'')+'\',\''+(it.phone||'')+'\',\''+(it.email||'')+'\')">👤 Add to Contacts</button></div>';
+let trust='';
+if(it.trustName||it.trustPhone){trust='<div class="contactBox trusted"><b>Trusted Person'+(it.trustRel?' - '+it.trustRel:'')+': '+(it.trustName||'')+'</b><div class="sub">If owner phone is not around</div><div class="line">📞 '+(it.trustPhone||'')+'<br>✉️ '+(it.trustEmail||'')+'</div><button class="btn green" onclick="window.location.href=\'tel:'+cleanPhone(it.trustPhone)+'\'">📞 Call</button><button class="btn blue" onclick="window.location.href=\'sms:'+cleanPhone(it.trustPhone)+'\'">💬 SMS</button><button class="btn dark" onclick="window.location.href=\'mailto:'+it.trustEmail+'?subject=YAB%20Found%20'+it.id+'\'">✉️ Email</button><button class="btn dark" onclick="vcard(\''+(it.trustName||'Trusted').replace(/\'/g,'')+'\',\''+(it.trustPhone||'')+'\',\''+(it.trustEmail||'')+'\')">👤 Add to Contacts</button></div>';}
+return owner+trust;
+}
+function createItem(type){
+const p=type==='Lost'?'lost':'found';
+const name=document.getElementById(p+'Name').value.trim();
+if(!name){alert('Enter item name');return;}
+const id=nextId();const code=genCode();
+const it={id:id,name:name,cat:document.getElementById(p+'Cat').value,type:type,where:document.getElementById(p+'Where').value,owner:document.getElementById(p+'Owner').value,phone:document.getElementById(p+'Phone').value,email:document.getElementById(p+'Email').value,trustName:document.getElementById(p+'TrustName').value,trustRel:document.getElementById(p+'TrustRel').value,trustPhone:document.getElementById(p+'TrustPhone').value,trustEmail:document.getElementById(p+'TrustEmail').value,desc:document.getElementById(p+'Desc').value,code:code,status:type,date:new Date().toLocaleString()};
+items.unshift(it);mine.push(id);save();render();
+const link=getLink(it);
+document.getElementById(p+'Result').innerHTML='<div class="qrbox" style="display:block"><h3>Created! '+id+' - '+name+'</h3><img src="'+qrImg(link)+'"><p>'+link+'</p><div class="code">Claim Code: '+code+'</div></div>';
+}
+function toggleQR(id){
+const box=document.getElementById('qrbox-'+id);if(!box)return;
+if(box.style.display==='block'){box.style.display='none';return;}
+box.style.display='block';
+const it=items.find(function(x){return x.id===id});const link=getLink(it);
+box.innerHTML='<h3>'+id+' - Scan if Found</h3><img src="'+qrImg(link)+'" alt="QR"><p>'+link+'</p><p class="small">Opens contact page - Call / SMS / Email</p>';
+}
+function claimItem(){const id=document.getElementById('claimId').value.trim().toUpperCase();const code=document.getElementById('claimCode').value.trim().toUpperCase();const it=items.find(function(x){return x.id===id});if(!it){document.getElementById('claimResult').innerHTML='Not found';return;}if(it.code!==code){document.getElementById('claimResult').innerHTML='Wrong Claim Code';return;}it.status='Claimed';save();render();document.getElementById('claimResult').innerHTML='Claimed! '+it.name;}
+function unclaim(id){const it=items.find(function(x){return x.id===id});if(it){it.status=it.type;save();render();}}
+function cardHTML(it){
+const link=getLink(it);
+let btn=it.status!=='Claimed'?'<button class="btn" onclick="document.getElementById(\'claimId\').value=\''+it.id+'\';go(\'search\')">Claim with Code</button>':'<button class="btn ghost" onclick="unclaim(\''+it.id+'\')">Unclaim</button>';
+return '<div class="item"><b>'+it.id+' - '+it.name+'</b> ['+it.status+']<div class="small">'+it.cat+' - '+(it.where||'UCC')+' - '+(it.date||'')+'</div><div>'+(it.desc||'')+'</div>'+contactHTML(it)+'<button class="btn ghost" onclick="toggleQR(\''+it.id+'\')">📷 View QR Code</button><div id="qrbox-'+it.id+'" class="qrbox"></div>'+btn+'<p class="small">'+link+'</p></div>';
+}
+function render(){
+const q=(document.getElementById('searchInput').value||'').toLowerCase();
+const f=document.getElementById('filterStatus').value;
+let filtered=items.filter(function(it){let ok=true;if(f==='Lost'||f==='Found'||f==='Claimed')ok=it.status===f;return ok&&(it.name.toLowerCase().includes(q)||it.id.toLowerCase().includes(q)||(it.owner||'').toLowerCase().includes(q)||(it.trustName||'').toLowerCase().includes(q))});
+document.getElementById('list').innerHTML=filtered.length?filtered.map(cardHTML).join(''):'No items';
+document.getElementById('homeList').innerHTML=items.slice(0,6).map(cardHTML).join('');
+document.getElementById('statTotal').innerText=items.length;
+document.getElementById('statClaimed').innerText=items.filter(function(i){return i.status==='Claimed'}).length;
+const my=items.filter(function(i){return mine.includes(i.id)});
+document.getElementById('myList').innerHTML=my.length?my.map(function(it){return cardHTML(it)+'<div class="code">Your Claim Code: '+it.code+'</div>'}).join(''):'No items yet - your new items will show here.';
+const params=new URLSearchParams(location.search);const itemId=params.get('item');
+if(itemId){const found=items.find(function(x){return x.id===itemId.toUpperCase()});if(found){document.getElementById('foundBanner').style.display='block';document.getElementById('foundDetail').innerHTML=cardHTML(found);}}
+}
+render();
+</script>
+</body>
+  </html>
